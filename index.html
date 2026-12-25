@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Caccia al Tesoro Natalizia</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{font-family:'Segoe UI',Tahoma,Geneva,Verdana,sans-serif;background:linear-gradient(135deg,#0f2027,#203a43,#2c5364);color:#fff;margin:0;padding:15px;display:flex;flex-direction:column;align-items:center;min-height:100vh;overflow-x:hidden;position:relative}
+.snow{position:absolute;top:-10px;color:#fff;pointer-events:none;animation:fall linear infinite;z-index:1}
+@keyframes fall{to{transform:translateY(105vh)}}
+h1{margin:10px 0 5px;font-size:28px;text-shadow:0 0 10px rgba(255,215,0,0.6);text-align:center;z-index:2}
+p.subtitle{margin:0 0 15px;color:#e0e0e0;font-size:15px;text-align:center;z-index:2}
+#scoreboard{background:rgba(255,255,255,0.1);backdrop-filter:blur(5px);padding:10px 20px;border-radius:50px;font-size:18px;font-weight:bold;border:2px solid #ffd700;margin-bottom:15px;z-index:2;box-shadow:0 4px 15px rgba(0,0,0,0.3)}
+#grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;width:100%;max-width:420px;z-index:2}
+.tile{aspect-ratio:1;background:linear-gradient(145deg,#1e4d3a,#143324);border:2px solid #2ecc71;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:36px;cursor:pointer;transition:transform 0.15s,background 0.3s;box-shadow:0 4px 8px rgba(0,0,0,0.3);user-select:none}
+.tile:active{transform:scale(0.92)}
+.tile.revealed{background:#fff;cursor:default;transform:rotateY(360deg);transition:transform 0.5s}
+.tile.gift{border-color:#ffd700;background:#fffbe6}
+.tile.empty{background:#eef2f5;opacity:0.85}
+#clue-box{margin-top:18px;background:rgba(0,0,0,0.45);border:2px dashed #ffd700;border-radius:15px;padding:15px;width:100%;max-width:420px;text-align:center;min-height:85px;display:flex;flex-direction:column;justify-content:center;z-index:2}
+#clue-title{font-weight:bold;color:#ffd700;font-size:14px;text-transform:uppercase;letter-spacing:1px;margin-bottom:5px}
+#clue-text{font-size:17px;line-height:1.4}
+#win-banner{display:none;margin-top:18px;background:linear-gradient(45deg,#c0392b,#e74c3c);padding:20px;border-radius:15px;text-align:center;width:100%;max-width:420px;box-shadow:0 0 25px rgba(231,76,60,0.8);animation:pop 0.6s cubic-bezier(0.175,0.885,0.32,1.275);z-index:2}
+@keyframes pop{0%{transform:scale(0.5);opacity:0}100%{transform:scale(1);opacity:1}}
+#win-banner h2{margin:0 0 8px;font-size:26px}
+button#restart{margin-top:15px;background:#ffd700;color:#0f2027;border:none;padding:12px 28px;font-size:17px;font-weight:bold;border-radius:50px;cursor:pointer;box-shadow:0 4px 10px rgba(0,0,0,0.3);z-index:2}
+button#restart:active{transform:scale(0.95)}
+</style>
+</head>
+<body>
+<h1>🎄 Caccia al Tesoro Natalizia 🎁</h1>
+<p class="subtitle">Trova tutti e 4 i regali nascosti tra gli abeti!</p>
+<div id="scoreboard">🎁 Regali: <span id="found">0</span>/4 &nbsp;|&nbsp; 👆 Tocchi: <span id="taps">0</span></div>
+<div id="grid"></div>
+<div id="clue-box"><div id="clue-title">Indizio</div><div id="clue-text">Tocca un abete per iniziare la ricerca!</div></div>
+<div id="win-banner"><h2>🎅 Hai trovato il Tesoro! 🌟</h2><p id="win-stats"></p></div>
+<button id="restart" onclick="initGame()">🔄 Ricomincia la Caccia</button>
+<script>
+const grid=document.getElementById('grid');
+const foundEl=document.getElementById('found');
+const tapsEl=document.getElementById('taps');
+const clueText=document.getElementById('clue-text');
+const winBanner=document.getElementById('win-banner');
+const winStats=document.getElementById('win-stats');
+const TOTAL_TILES=16;
+const TOTAL_GIFTS=4;
+const clues=["🎁 Evviva! Hai trovato un regalo scintillante!","❄️ Solo neve fresca qui... continua a cercare!","🧦 Hai trovato una calza vuota. Il regalo è vicino!","🔔 Ding dong! Senti le campanelle? Sei sulla strada giusta!","🦌 Ci sono impronte di renna sulla neve... segui la pista!","🍪 Briciole di biscotti di Babbo Natale! Ci sei quasi!","⛄ Un pupazzo di neve ti fa l'occhiolino. Guarda altrove!","✨ Polvere magica di Natale! Un regalo si nasconde nei paraggi."];
+let gifts=new Set();let found=0;let taps=0;let gameOver=false;
+function createSnow(){for(let i=0;i<40;i++){const snow=document.createElement('div');snow.className='snow';snow.innerHTML='❄';snow.style.left=Math.random()*100+'vw';snow.style.animationDuration=(Math.random()*3+2)+'s';snow.style.opacity=Math.random();snow.style.fontSize=(Math.random()*10+10)+'px';document.body.appendChild(snow);}}
+function initGame(){grid.innerHTML='';gifts.clear();found=0;taps=0;gameOver=false;foundEl.textContent=found;tapsEl.textContent=taps;winBanner.style.display='none';clueText.textContent='Tocca un abete per iniziare la ricerca!';while(gifts.size<TOTAL_GIFTS){gifts.add(Math.floor(Math.random()*TOTAL_TILES));}for(let i=0;i<TOTAL_TILES;i++){const tile=document.createElement('div');tile.className='tile';tile.textContent='🎄';tile.dataset.index=i;tile.addEventListener('click',()=>revealTile(tile,i));grid.appendChild(tile);}}
+function revealTile(tile,index){if(gameOver||tile.classList.contains('revealed'))return;taps++;tapsEl.textContent=taps;tile.classList.add('revealed');if(gifts.has(index)){tile.textContent='🎁';tile.classList.add('gift');found++;foundEl.textContent=found;clueText.textContent=clues[0];if(navigator.vibrate)navigator.vibrate([100,50,100]);if(found===TOTAL_GIFTS){endGame();}}else{const emptyIcons=['❄️','🧦','⛄','🔔'];tile.textContent=emptyIcons[Math.floor(Math.random()*emptyIcons.length)];tile.classList.add('empty');const randomClue=clues[Math.floor(Math.random()*(clues.length-1))+1];clueText.textContent=randomClue;if(navigator.vibrate)navigator.vibrate(30);}}
+function endGame(){gameOver=true;clueText.textContent='Tutti i regali sono stati trovati! Buon Natale! 🎄';winStats.textContent=`Hai trovato tutti i 4 regali in ${taps} tocchi!`;winBanner.style.display='block';if(navigator.vibrate)navigator.vibrate([200,100,200,100,400]);}
+createSnow();
+initGame();
+</script>
+</body>
+</html>
